@@ -1,0 +1,175 @@
+@page "/orders"
+@using GoodHamburger.Client.Services
+@inject OrderService OrderService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Pedidos - Good Hamburger</PageTitle>
+
+<h1>Pedidos</h1>
+
+<div class="actions">
+    <button class="btn btn-primary" @onclick="NavigateToCreateOrder">
+        + Novo Pedido
+    </button>
+</div>
+
+@if (orders == null)
+{
+    <p>Carregando...</p>
+}
+else if (orders.Count == 0)
+{
+    <p>Nenhum pedido encontrado.</p>
+}
+else
+{
+    <div class="orders-list">
+        @foreach (var order in orders)
+        {
+            <div class="order-card">
+                <div class="order-header">
+                    <h3>Pedido #@order.Id</h3>
+                    <span class="order-date">@order.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="order-items">
+                    @foreach (var item in order.Items)
+                    {
+                        <div class="order-item">
+                            <span>@item.Name</span>
+                            <span>R$ @item.Price.ToString("F2")</span>
+                        </div>
+                    }
+                </div>
+                <div class="order-totals">
+                    <div class="total-line">
+                        <span>Subtotal:</span>
+                        <span>R$ @order.Subtotal.ToString("F2")</span>
+                    </div>
+                    @if (order.Discount > 0)
+                    {
+                        <div class="total-line discount">
+                            <span>Desconto:</span>
+                            <span>-R$ @order.Discount.ToString("F2")</span>
+                        </div>
+                    }
+                    <div class="total-line final">
+                        <span>Total:</span>
+                        <span>R$ @order.Total.ToString("F2")</span>
+                    </div>
+                </div>
+                <div class="order-actions">
+                    <button class="btn btn-danger" @onclick="() => DeleteOrder(order.Id)">
+                        Excluir
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .actions {
+        margin: 20px 0;
+    }
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .btn-primary {
+        background-color: #2e7d32;
+        color: white;
+    }
+    .btn-danger {
+        background-color: #d32f2f;
+        color: white;
+    }
+    .orders-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .order-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        background-color: #f9f9f9;
+    }
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+    }
+    .order-header h3 {
+        margin: 0;
+        color: #333;
+    }
+    .order-date {
+        color: #666;
+        font-size: 0.9em;
+    }
+    .order-items {
+        margin-bottom: 15px;
+    }
+    .order-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        border-bottom: 1px solid #eee;
+    }
+    .order-totals {
+        margin-bottom: 15px;
+    }
+    .total-line {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+    }
+    .total-line.discount {
+        color: #d32f2f;
+    }
+    .total-line.final {
+        font-weight: bold;
+        font-size: 1.2em;
+        border-top: 2px solid #ddd;
+        padding-top: 10px;
+        margin-top: 10px;
+    }
+    .order-actions {
+        display: flex;
+        gap: 10px;
+    }
+</style>
+
+@code {
+    private List<Models.Order>? orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadOrders();
+    }
+
+    private async Task LoadOrders()
+    {
+        orders = await OrderService.GetOrdersAsync();
+    }
+
+    private async Task DeleteOrder(int id)
+    {
+        var success = await OrderService.DeleteOrderAsync(id);
+        if (success)
+        {
+            await LoadOrders();
+        }
+    }
+
+    private void NavigateToCreateOrder()
+    {
+        NavigationManager.NavigateTo("/create-order");
+    }
+}

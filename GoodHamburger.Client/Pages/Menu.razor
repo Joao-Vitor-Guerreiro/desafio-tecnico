@@ -1,0 +1,67 @@
+@page "/menu"
+@using GoodHamburger.Client.Services
+@inject OrderService OrderService
+
+<PageTitle>Cardápio - Good Hamburger</PageTitle>
+
+<h1>Cardápio</h1>
+
+@if (menu == null)
+{
+    <p>Carregando...</p>
+}
+else if (menu.Count == 0)
+{
+    <p>Nenhum item encontrado.</p>
+}
+else
+{
+    <div class="menu-grid">
+        @foreach (var item in menu)
+        {
+            <div class="menu-item">
+                <h3>@item.Name</h3>
+                <p class="category">@item.Category</p>
+                <p class="price">R$ @item.Price.ToString("F2")</p>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    .menu-item {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        background-color: #f9f9f9;
+    }
+    .menu-item h3 {
+        margin: 0 0 10px 0;
+        color: #333;
+    }
+    .category {
+        color: #666;
+        margin: 0 0 10px 0;
+    }
+    .price {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #2e7d32;
+        margin: 0;
+    }
+</style>
+
+@code {
+    private List<Models.MenuInfo>? menu;
+
+    protected override async Task OnInitializedAsync()
+    {
+        menu = await OrderService.GetMenuAsync();
+    }
+}
